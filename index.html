@@ -1,0 +1,676 @@
+<meta charset="utf-8">
+<title>Equity Stakes Beat</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;0,900;1,500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=Figtree:wght@500;600;700&display=swap">
+<style>
+/* Layout: a newspaper front. Masthead, dateline, the morning brief as the lead across the page, then the day's four stories in two ruled columns.
+   Region sections (U.S., International, China) lead with the day's tweet story and its chart, then every item the morning brief filed for that region.
+   Daily Charts shows all of the day's charts full width. */
+:root {
+  --bg: #fbfaf7;
+  --fg: #151412;
+  --fg-2: #3d3b36;
+  --fg-muted: #78746b;
+  --rule: #151412;
+  --line: #d9d6cd;
+  --quote-bg: #f1efe8;
+  --accent: #0b4fa8;
+  --us: #0b4fa8;
+  --intl: #0f7a46;
+  --china: #b3261e;
+  --chart: #5c3bb0;
+  --review: #151412;
+  --serif-display: "Playfair Display", "Georgia", "Times New Roman", serif;
+  --serif: "Source Serif 4", "Georgia", "Times New Roman", serif;
+  --sans: "Figtree", "Helvetica Neue", Arial, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #171614; --fg: #ece9e1; --fg-2: #cfcbc1; --fg-muted: #9b978d; --rule: #ece9e1; --line: #34322d; --quote-bg: #22211e;
+    --accent: #6ea4f5; --us: #6ea4f5; --intl: #4cc184; --china: #f07a72; --chart: #b39af2; --review: #ece9e1; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #171614; --fg: #ece9e1; --fg-2: #cfcbc1; --fg-muted: #9b978d; --rule: #ece9e1; --line: #34322d; --quote-bg: #22211e;
+  --accent: #6ea4f5; --us: #6ea4f5; --intl: #4cc184; --china: #f07a72; --chart: #b39af2; --review: #ece9e1; color-scheme: dark;
+}
+body { background: var(--bg); color: var(--fg); font-family: var(--serif); font-size: 17px; line-height: 1.5; margin: 0; }
+.wrap { max-width: 980px; margin-inline: auto; padding-block: 24px 72px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+
+.masthead { text-align: center; border-top: 3px double var(--rule); border-bottom: 1px solid var(--rule); padding: 14px 0 10px; }
+.masthead h1 { font-family: var(--serif-display); font-weight: 900; font-size: clamp(30px, 6vw, 54px); letter-spacing: -0.01em; margin: 0; line-height: 1.05; }
+.masthead p { margin: 6px 0 0; font-family: var(--sans); font-size: 12px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--fg-muted); }
+.masthead p.updated { margin-top: 4px; font-size: 10.5px; font-weight: 500; letter-spacing: .06em; text-transform: none; }
+.masthead p.updated:empty { display: none; }
+.nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 26px; border-bottom: 3px double var(--rule); padding: 8px 0; position: sticky; top: env(safe-area-inset-top, 0px); background: var(--bg); z-index: 5; }
+.nav button { background: none; border: 0; padding: 4px 0; font-family: var(--sans); font-size: 12.5px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--fg-muted); cursor: pointer; border-bottom: 2px solid transparent; }
+.nav button[aria-pressed="true"] { color: var(--fg); border-bottom-color: var(--fg); }
+.nav button:focus-visible, .copy:focus-visible, .more:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.day { margin-top: 38px; }
+.dateline { display: flex; align-items: center; gap: 14px; font-family: var(--sans); font-size: 12.5px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--fg); }
+.dateline::before, .dateline::after { content: ""; flex: 1; border-top: 1px solid var(--rule); }
+.subrule { display: flex; align-items: center; gap: 14px; margin: 26px 0 0; font-family: var(--sans); font-size: 11.5px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--fg-muted); }
+.subrule::after { content: ""; flex: 1; border-top: 1px solid var(--line); }
+
+.lead { padding: 22px 0 24px; border-bottom: 1px solid var(--rule); }
+.kicker { font-family: var(--sans); font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--tag); }
+.kicker .st { color: var(--fg-muted); font-weight: 600; letter-spacing: .06em; text-transform: none; margin-left: 10px; }
+.lead .headline { font-family: var(--serif-display); font-size: clamp(26px, 4vw, 38px); font-weight: 700; line-height: 1.15; margin: 8px 0 10px; letter-spacing: -0.01em; text-wrap: balance; }
+.lead .standfirst { font-size: 17.5px; line-height: 1.55; color: var(--fg); margin: 0 0 12px; }
+.lead-figure { margin: 0 0 14px; }
+.lead-figure img { display: block; width: 100%; max-height: min(62vh, 560px); object-fit: cover; background: var(--quote-bg); border: 1px solid var(--line); }
+.lead-figure figcaption { font-family: var(--sans); font-size: 13px; line-height: 1.5; color: var(--fg-2); margin: 8px 0 0; }
+.lead-figure .credit { color: var(--fg-muted); font-size: 11.5px; letter-spacing: .02em; margin-left: 8px; white-space: nowrap; }
+.brief { font-size: 16.5px; line-height: 1.6; color: var(--fg); white-space: pre-wrap; overflow-wrap: anywhere; column-width: 22em; column-gap: 36px; column-rule: 1px solid var(--line); }
+.brief strong { font-weight: 600; }
+.brief a { color: var(--accent); }
+
+.columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); column-gap: 36px; }
+.columns.one { grid-template-columns: 1fr; }
+.entry { padding: 20px 0; border-bottom: 1px solid var(--line); min-width: 0; position: relative; }
+.columns:not(.one) .entry:nth-child(odd)::after { content: ""; position: absolute; top: 20px; bottom: 20px; right: -18px; border-right: 1px solid var(--line); }
+@media (max-width: 900px) { .columns .entry:nth-child(odd)::after { display: none; } }
+.tally { padding: 22px 0 24px; }
+.tally .standfirst { font-size: 16.5px; line-height: 1.55; color: var(--fg); margin: 0 0 12px; }
+.tally table { width: 100%; border-collapse: collapse; font-family: var(--sans); font-size: 13px; line-height: 1.4; margin: 12px 0 6px; }
+.tally th, .tally td { text-align: left; padding: 6px 8px 6px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+.tally th { font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--fg-muted); }
+.tally td.num { text-align: right; white-space: nowrap; padding-right: 14px; }
+.policy-tag { display: inline-block; vertical-align: middle; margin-left: 8px; padding: 2px 7px 1px; border: 1px solid var(--tag); border-radius: 3px; font-family: var(--sans); font-size: 10.5px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--tag); line-height: 1.3; }
+.headline { font-family: var(--serif-display); font-size: 23px; font-weight: 700; line-height: 1.22; margin: 6px 0 8px; letter-spacing: -0.005em; text-wrap: balance; }
+.summary { margin: 0 0 10px; color: var(--fg-2); font-size: 16.5px; }
+.summary b { color: var(--fg); font-weight: 600; }
+.item-text { margin: 0 0 8px; font-size: 16.5px; line-height: 1.55; overflow-wrap: anywhere; }
+.item-text a { color: var(--accent); }
+.item-text strong { font-weight: 600; }
+.tweet { position: relative; background: var(--quote-bg); border-left: 3px solid var(--tag); padding: 12px 14px; margin: 12px 0; font-size: 16px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+.tweet .label { display: block; font-family: var(--sans); font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; color: var(--fg-muted); margin-bottom: 6px; }
+.figure-wrap { position: relative; }
+.tweet .copy, .figure-wrap .copy { position: absolute; top: 8px; right: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--fg); border-radius: 3px; font-family: var(--sans); font-size: 11.5px; font-weight: 600; padding: 2px 8px; cursor: pointer; }
+.chart-img { width: 100%; max-width: 100%; display: block; margin: 12px 0; border: 1px solid var(--line); background: #fff; }
+.figure-wrap .copy { top: 20px; right: 10px; box-shadow: 0 1px 3px rgba(0,0,0,.15); }
+.post-edit { margin: 14px 0; }
+.post-edit input, .post-edit textarea { display: block; width: 100%; box-sizing: border-box; border: 1px solid var(--line); background: var(--bg); color: var(--fg); font-family: var(--serif); padding: 10px 12px; margin: 0 0 10px; }
+.post-edit input { font-size: 22px; font-weight: 700; }
+.post-edit textarea { font-size: 16px; line-height: 1.55; min-height: 520px; resize: vertical; }
+.post-edit .bar { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; font-family: var(--sans); font-size: 13px; color: var(--fg-muted); }
+.post-edit .bar .over { color: var(--claret, #990F3D); font-weight: 700; }
+.post-actions { display: flex; gap: 18px; margin: 10px 0 0; }
+.blog-notice { border: 1px solid var(--line); border-left: 4px solid var(--review); background: var(--quote-bg); padding: 10px 14px; margin: 0; font-family: var(--sans); font-size: 14px; line-height: 1.5; color: var(--fg); }
+.blog-notice + .day { margin-top: 8px; }
+.share { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; margin: 16px 0 0; font-family: var(--sans); font-size: 13px; color: var(--fg-muted); }
+.share a, .share button { color: var(--accent); font-weight: 700; text-decoration: none; background: none; border: 0; padding: 0; font: inherit; font-weight: 700; cursor: pointer; }
+.share a:hover, .share button:hover { text-decoration: underline; }
+.blog-notice + .day .lead { padding-top: 14px; }
+.blog-notice strong { font-weight: 700; }
+.foot { font-family: var(--sans); font-size: 13px; color: var(--fg-muted); margin: 8px 0 0; line-height: 1.6; }
+.foot a { color: var(--accent); text-decoration: none; }
+.foot a:hover { text-decoration: underline; }
+.more { background: none; border: 0; padding: 0; font-family: var(--sans); font-size: 13px; font-weight: 700; letter-spacing: .04em; color: var(--accent); cursor: pointer; }
+.extra { margin-top: 10px; }
+.extra[hidden] { display: none; }
+.empty { color: var(--fg-muted); padding: 48px 0; text-align: center; font-style: italic; }
+.note { color: var(--fg-muted); font-style: italic; padding: 12px 0; }
+.toast { position: fixed; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); left: 50%; transform: translateX(-50%); background: var(--fg); color: var(--bg); padding: 8px 14px; border-radius: 999px; font-family: var(--sans); font-size: 13px; font-weight: 600; opacity: 0; transition: opacity .2s; pointer-events: none; }
+.toast.show { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .toast { transition: none; } }
+@media (max-width: 480px) { .headline { font-size: 21px; } body { font-size: 16px; } .brief { column-width: auto; } }
+</style>
+
+<div class="wrap">
+  <header class="masthead">
+    <h1>Equity Stakes Beat</h1>
+    <p id="asof">Public Sector Stakes in Capitalism. Published every morning.</p>
+    <p id="updated" class="updated"></p>
+  </header>
+  <nav class="nav" id="nav" aria-label="Section">
+    <button type="button" data-task="all" aria-pressed="true">Front page</button>
+    <button type="button" data-task="review">Morning brief</button>
+    <button type="button" data-task="us">U.S.</button>
+    <button type="button" data-task="intl">International</button>
+    <button type="button" data-task="china">China</button>
+    <button type="button" data-task="chart">Daily Charts</button>
+    <button type="button" data-task="tally">Federal Stakes</button>
+    <button type="button" data-task="blog" id="blogtab" hidden>Blog</button>
+    <button type="button" data-task="about" id="abouttab" hidden>About</button>
+  </nav>
+  <div id="feed"><div class="empty">Loading this morning's edition.</div></div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function () {
+  const TASKS = ['review', 'us', 'intl', 'china', 'chart'];
+  const REGIONS = ['us', 'intl', 'china'];
+  const NAMES = { review: 'The Morning Brief', us: 'United States', intl: 'International', china: 'China', chart: 'Chart of the Day' };
+  const COLOR = { review: 'var(--review)', us: 'var(--us)', intl: 'var(--intl)', china: 'var(--china)', chart: 'var(--chart)' };
+  const REGION_RE = { us: /^(united states|u\.?s\.?a?\.?)$/i, intl: /^(international|abroad|rest of (the )?world)$/i, china: /^china$/i };
+  let docs = [];
+  let filter = 'all';
+
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const safeUrl = (u) => /^https?:\/\//i.test(String(u || '')) ? String(u) : '';
+  const host = (u) => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return ''; } };
+  const fmtDate = (d) => {
+    const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(d || '');
+    if (!m) return d || '';
+    return new Date(Date.UTC(+m[1], +m[2] - 1, +m[3])).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+  };
+  const md = (t) => esc(t)
+    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+    .replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>')
+    .replace(/^(#{1,4})\s+(.+)$/gm, '<strong>$2</strong>');
+  const clean = (s) => String(s || '').replace(/\s*\((alt|alternate)[^)]*\)\s*/gi, ' ').replace(/\s+/g, ' ').trim();
+  const sentence = (s) => { s = clean(s); return s && !/[.!?]$/.test(s) ? s + '.' : s; };
+
+  // Newspaper paragraphs (James's instruction, Oct 31, 2026: front-page paragraphs ran too long). A field is set as short
+  // paragraphs: blank lines or line breaks in the text are kept as paragraph breaks, and any block longer than two
+  // sentences is split at sentence boundaries into paragraphs of one or two sentences. Abbreviations (U.S., D.C., Mr.,
+  // Inc., Jan.) and numbers ($3.5 billion, 2.3%) are not treated as sentence ends.
+  const ABBR = /(?:^|[\s(])(?:[A-Z]\.(?:[A-Z]\.)+|Mr|Mrs|Ms|Dr|Prof|Sen|Rep|Gov|Gen|St|Mt|Inc|Co|Corp|Ltd|Jr|Sr|No|vs|etc|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec|fig|p|pp|approx|est)\.$/;
+  function sentences(block) {
+    const out = []; let cur = '';
+    const parts = block.split(/(?<=[.!?]["”')\]]?)\s+(?=["“(\[]?[A-Z0-9$])/);
+    for (const p of parts) {
+      cur = cur ? cur + ' ' + p : p;
+      if (ABBR.test(cur)) continue;
+      out.push(cur); cur = '';
+    }
+    if (cur) out.push(cur);
+    return out;
+  }
+  function paras(text, cls, fmt) {
+    const render = fmt || esc;
+    const blocks = String(text || '').split(/\n\s*\n|\n/).map((b) => b.trim()).filter(Boolean);
+    const ps = [];
+    for (const b of blocks) {
+      const s = sentences(b);
+      if (s.length <= 2) { ps.push(b); continue; }
+      for (let i = 0; i < s.length; i += 2) ps.push(s.slice(i, i + 2).join(' '));
+    }
+    return ps.map((p) => `<p class="${cls}">${render(p)}</p>`).join('');
+  }
+
+  // The brief no longer carries analyst scaffolding (James's instruction, Oct 30, 2026). Older entries still do, so strip it on render:
+  // the "State of the beat" line, and every "Positivity:", "Temperature:", "Angle:" clause through the end of its paragraph.
+  const scrub = (t) => String(t || '')
+    .replace(/^[^\n]*State of the beat[^\n]*\n?/gim, '')
+    .replace(/[ \t]*(?:\*\*)?(?:Positivity|Temperature|Angle)(?::\*\*|\*\*:|:)[^\n]*/g, '')
+    .replace(/[ \t]+$/gm, '')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
+
+  // Items the brief filed for one region. New entries carry them as `items`; older ones are parsed out of the brief's markdown.
+  function briefItems(d, region) {
+    if (Array.isArray(d.items) && d.items.length) {
+      return d.items.filter((i) => i && i.region === region).map((i) => ({ headline: clean(i.headline), text: scrub(i.text), sources: Array.isArray(i.sources) ? i.sources : [], policy: i.policy === true, research: i.research === true, takeaway: typeof i.takeaway === 'string' ? i.takeaway : '' }));
+    }
+    return parseBrief(d.brief, region);
+  }
+  function parseBrief(brief, region) {
+    const out = [];
+    let cur = null, pending = '';
+    const END = /^\*{0,2}\s*(chart of the day|coming up|quiet but coming|cross-region|sources|also coming)/i;
+    for (const raw of scrub(brief).split('\n')) {
+      const l = raw.trim();
+      if (!l || /^-{3,}$/.test(l)) continue;
+      const h = /^(?:#{1,4}\s*)?\*{0,2}\s*([A-Za-z.\s]+?)\s*\*{0,2}\s*:?\s*$/.exec(l);
+      const reg = h ? REGIONS.find((r) => REGION_RE[r].test(h[1].trim())) : null;
+      if (reg) { cur = reg; pending = ''; continue; }
+      if (END.test(l)) { cur = null; continue; }
+      if (cur !== region) continue;
+      const bold = /^\*\*\s*(?:\d+[.)]\s*)?(.+?)\*\*\s*(.*)$/.exec(l);
+      if (bold && !bold[2]) { pending = bold[1]; continue; }
+      if (bold) { out.push({ headline: clean(bold[1]), text: bold[2], sources: [] }); pending = ''; continue; }
+      out.push({ headline: clean(pending), text: l, sources: [] }); pending = '';
+    }
+    return out;
+  }
+
+  function toast(msg) {
+    const t = $('toast'); t.textContent = msg; t.classList.add('show');
+    clearTimeout(toast._h); toast._h = setTimeout(() => t.classList.remove('show'), 1600);
+  }
+  function copyText(text, btn) {
+    const orig = btn.textContent;
+    const done = () => { toast('Copied'); btn.textContent = 'Copied'; setTimeout(() => (btn.textContent = orig), 1200); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done).catch(() => fallback(btn));
+    else fallback(btn);
+  }
+  function fallback(btn) {
+    const node = btn.parentElement.querySelector('.tweet-text');
+    if (!node) { toast(btn.dataset.shareCopy ? 'Copy failed. The link: ' + btn.dataset.shareCopy : 'Copy failed'); return; }
+    const r = document.createRange(); r.selectNodeContents(node);
+    const s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
+    toast('Text selected, press Ctrl/Cmd+C');
+  }
+
+  function tweetBlock(label, text) {
+    if (!text) return '';
+    return `<div class="tweet"><span class="label">${esc(label)}</span><button class="copy" type="button" data-copy>Copy</button><div class="tweet-text">${esc(text)}</div></div>`;
+  }
+  function sourcesLine(d) {
+    const srcs = Array.isArray(d.sources) ? d.sources.filter((s) => s && safeUrl(s.url)) : [];
+    if (!srcs.length) return '';
+    const seen = new Set();
+    const links = srcs.map((s) => ({ u: safeUrl(s.url), h: host(safeUrl(s.url)), t: s.title || '' }))
+      .filter((s) => { if (seen.has(s.u)) return false; seen.add(s.u); return true; })
+      .slice(0, 6)
+      .map((s) => `<a href="${esc(s.u)}" target="_blank" rel="noopener" title="${esc(s.t)}">${esc(s.h || s.t)}</a>`);
+    return `<p class="foot">Sources: ${links.join(' · ')}</p>`;
+  }
+  function kicker(d, task, name) {
+    const st = [];
+    if (d.status === 'posted') st.push('Posted');
+    if (d.status === 'withdrawn') st.push('Withdrawn');
+    if (d.status === 'replaced') st.push('Replaced on request');
+    if (d.run === 'late duplicate') st.push('Second run');
+    if (d.quiet) st.push('Quiet day');
+    return `<div class="kicker">${esc(name || NAMES[task])}${st.length ? `<span class="st">${esc(st.join(' · '))}</span>` : ''}</div>`;
+  }
+  // An image with a Copy button in its corner, like the one on the takeaway boxes (James's instruction, Oct 31, 2026).
+  function figure(asset, alt) {
+    const url = esc(assetUrl(asset));
+    return `<div class="figure-wrap"><img class="chart-img" src="${url}" alt="${esc(alt)}" loading="lazy"><button class="copy" type="button" data-copy-image="${url}" title="Copy the image">Copy</button></div>`;
+  }
+  function chartImg(d) {
+    return d.chart_asset ? figure(d.chart_asset, d.chart_title || d.story || 'Chart') : '';
+  }
+  // Copies the image to the clipboard as a PNG. The ClipboardItem is built in the click so Safari accepts it; where the
+  // clipboard cannot take images, the image opens in a new tab to copy or save from there.
+  function copyImage(url, btn) {
+    const done = () => { toast('Chart copied'); btn.textContent = 'Copied'; setTimeout(() => (btn.textContent = 'Copy'), 1200); };
+    const open = () => { window.open(url, '_blank', 'noopener'); toast('Opened the image in a new tab'); };
+    const png = () => fetch(url).then((r) => r.blob()).then((blob) => blob.type === 'image/png' ? blob : new Promise((res, rej) => {
+      const img = new Image(); img.onload = () => { const c = document.createElement('canvas'); c.width = img.naturalWidth; c.height = img.naturalHeight; c.getContext('2d').drawImage(img, 0, 0); c.toBlob((b) => b ? res(b) : rej(new Error('encode')), 'image/png'); };
+      img.onerror = rej; img.src = URL.createObjectURL(blob);
+    }));
+    if (navigator.clipboard && navigator.clipboard.write && window.ClipboardItem) {
+      try { navigator.clipboard.write([new ClipboardItem({ 'image/png': png() })]).then(done).catch(open); } catch (e) { open(); }
+    } else open();
+  }
+
+  // The lead photograph, above the headline like a newspaper's front-page picture, with its caption and credit.
+  function leadFigure(d) {
+    if (!d.image_asset) return '';
+    const cap = clean(d.image_caption);
+    const credit = clean(d.image_credit);
+    const alt = cap || clean(d.headline) || 'Lead photograph';
+    let fc = '';
+    if (cap || credit) fc = `<figcaption>${esc(cap)}${credit ? `<span class="credit">${esc(credit)}</span>` : ''}</figcaption>`;
+    return `<figure class="lead-figure"><img src="${esc(assetUrl(d.image_asset))}" alt="${esc(alt)}" loading="lazy">${fc}</figure>`;
+  }
+
+  // The Morning Brief tab shows the brief's region sections only (James's instruction, Dec 27, 2026: the brief's opening
+  // lead story repeats inside its region section, so the tab starts at the first region heading, United States,
+  // International or China; a brief with no region headings is shown whole). No cover photo, no summary, no large headline.
+  const REGION_HEADING = /^(?:\*\*(?:United States|International|China)\*\*|#{1,4}\s*(?:United States|International|China))\s*$/mi;
+  function lead(d, open) {
+    let brief = scrub(d.brief);
+    if (open && brief) {
+      const m = brief.match(REGION_HEADING);
+      if (m) brief = brief.slice(m.index);
+      let body = kicker(d, 'review');
+      body += `<div class="brief">${md(brief)}</div>`;
+      body += sourcesLine(d);
+      return `<article class="lead" style="--tag: var(--review)" id="${esc(d.id)}">${body}</article>`;
+    }
+    let body = leadFigure(d);
+    body += kicker(d, 'review');
+    body += `<h3 class="headline">${esc(clean(d.headline) || 'The morning brief')}</h3>`;
+    if (d.summary) body += paras(d.summary, 'standfirst');
+    if (brief) body += `<button class="more" type="button" data-toggle data-open="Read the full brief" data-close="Hide the brief">Read the full brief</button><div class="extra" hidden><div class="brief">${md(brief)}</div>${sourcesLine(d)}</div>`;
+    else body += sourcesLine(d);
+    return `<article class="lead" style="--tag: var(--review)" id="${esc(d.id)}">${body}</article>`;
+  }
+
+  // The front page's lead story (James's instruction, Nov 18, 2026): the most interesting item from the morning brief, which the
+  // review files as `lead` ({headline, text, region, sources}); older entries fall back to the brief's first item. No summary of
+  // the brief and no dropdown to read it: the brief has its own tab. The brief's other items follow in two columns.
+  function leadItem(d) {
+    if (d.lead && d.lead.headline) return { headline: clean(d.lead.headline), text: scrub(d.lead.text), region: d.lead.region, sources: Array.isArray(d.lead.sources) ? d.lead.sources : [], policy: d.lead.policy === true, research: d.lead.research === true, takeaway: typeof d.lead.takeaway === 'string' ? d.lead.takeaway : '' };
+    for (const r of REGIONS) { const items = briefItems(d, r); if (items.length) return Object.assign({ region: r }, items[0]); }
+    return null;
+  }
+  const sameItem = (a, b) => a && b && clean(a.headline) === clean(b.headline);
+  function front(d) {
+    const it = leadItem(d);
+    if (!it) return lead(d);
+    let body = leadFigure(d);
+    body += kicker(d, 'review', `Lead story · ${NAMES[it.region] || 'The Morning Brief'}`);
+    body += `<h3 class="headline">${esc(it.headline)}${it.policy ? ' <span class="policy-tag">Policy</span>' : ''}${it.research ? ' <span class="policy-tag">Research</span>' : ''}</h3>`;
+    body += paras(it.text, 'standfirst', md);
+    body += tweetBlock('Takeaway', it.takeaway);
+    body += sourcesLine(it);
+    let html = `<article class="lead" style="--tag: var(--${REGIONS.includes(it.region) ? it.region : 'review'})" id="${esc(d.id)}">${body}</article>`;
+    // Under the lead, the top story of each other region only (James's instruction, Dec 28, 2026: the front page carries
+    // one story a region; the rest of the brief's items live on the Morning Brief and region tabs). The brief files
+    // each region's items in rank order, so the first item that is not the lead is that region's top story.
+    const rest = REGIONS.filter((r) => r !== it.region).flatMap((r) => briefItems(d, r).filter((x) => !sameItem(x, it)).slice(0, 1).map((x) => briefItem(x, r)));
+    if (rest.length) html += `<div class="subrule">Also in the morning brief</div><div class="columns">${rest.join('')}</div>`;
+    return html;
+  }
+
+  function entry(d) {
+    const task = TASKS.includes(d.task) ? d.task : 'review';
+    if (task === 'review') return lead(d);
+    let body = kicker(d, task);
+    body += `<h3 class="headline">${esc(clean(d.headline) || clean(d.story))}</h3>`;
+    // The story in a paragraph (entries since Oct 30); older entries fall back to their one-line hook.
+    if (d.description) body += paras(d.description, 'item-text');
+    else if (d.hook) body += `<p class="summary">${esc(sentence(d.hook))}</p>`;
+    body += chartImg(d);
+    body += tweetBlock(d.status === 'posted' ? 'Takeaway, as posted' : 'Takeaway', d.posted_text || d.tweet);
+    const extras = [];
+    if (d.posted_text && d.tweet && d.posted_text !== d.tweet) extras.push(tweetBlock('Draft as delivered', d.tweet));
+    if (safeUrl(d.quote_url)) extras.push(`<p class="foot">Quote tweet: <a href="${esc(safeUrl(d.quote_url))}" target="_blank" rel="noopener">${esc(d.quote_url)}</a></p>`);
+    if (d.account && d.account !== 'none' && !/alternate only|dropped/i.test(d.account)) extras.push(`<p class="foot">Tagged: ${esc(d.account)}</p>`);
+    if (d.screenshot_asset) extras.push(figure(d.screenshot_asset, 'Headline screenshot'));
+    if (extras.length) body += `<button class="more" type="button" data-toggle>More</button><div class="extra" hidden>${extras.join('')}</div>`;
+    body += sourcesLine(d);
+    return `<article class="entry" style="--tag: ${COLOR[task]}" id="${esc(d.id)}">${body}</article>`;
+  }
+
+  // One item from the morning brief, shown in its region's section.
+  function briefItem(it, region) {
+    let body = '';
+    if (it.headline) body += `<h3 class="headline">${esc(it.headline)}${it.policy ? ' <span class="policy-tag" title="A development in law or policy making, not a transaction">Policy</span>' : ''}${it.research ? ' <span class="policy-tag" title="A paper, report, audit, or analysis, not a transaction">Research</span>' : ''}</h3>`;
+    if (it.text) body += paras(it.text, 'item-text', md);
+    body += tweetBlock('Takeaway', it.takeaway);
+    body += sourcesLine(it);
+    return `<article class="entry" style="--tag: ${COLOR[region]}">${body}</article>`;
+  }
+
+  // One chart, for the Daily Charts section: the chart carries the story.
+  function chartCard(d) {
+    const task = TASKS.includes(d.task) ? d.task : 'chart';
+    let body = kicker(d, task, task === 'chart' ? NAMES.chart : `${NAMES[task]} chart`);
+    body += `<h3 class="headline">${esc(clean(d.chart_title) || clean(d.headline) || clean(d.story))}</h3>`;
+    body += d.chart_asset ? chartImg(d) : `<p class="note">The chart image was not uploaded for this entry.</p>`;
+    if (d.description) body += paras(d.description, 'item-text');
+    body += tweetBlock(d.status === 'posted' ? 'Takeaway, as posted' : 'Takeaway', d.posted_text || d.tweet);
+    body += sourcesLine(d);
+    return `<article class="entry" style="--tag: ${COLOR[task]}" id="${esc(d.id)}">${body}</article>`;
+  }
+
+  const order = (d) => TASKS.indexOf(d.task) * 10 + (d.run === 'late duplicate' ? 5 : 0) + (d.seq || 0);
+  const byDay = (list) => {
+    const m = new Map();
+    for (const d of list) { if (!m.has(d.date)) m.set(d.date, []); m.get(d.date).push(d); }
+    return Array.from(m.keys()).sort().reverse().map((day) => [day, m.get(day).sort((a, b) => order(a) - order(b))]);
+  };
+  const dayOpen = (day) => `<section class="day"><div class="dateline">${esc(fmtDate(day))}</div>`;
+
+  function renderFront() {
+    return byDay(docs.filter((d) => d.task === 'review')).map(([day, items]) => {
+      const leads = items;
+      return `${dayOpen(day)}${leads.map(front).join('')}</section>`;
+    }).join('');
+  }
+  function renderBrief() {
+    const shown = docs.filter((d) => d.task === 'review');
+    return byDay(shown).map(([day, items]) => `${dayOpen(day)}${items.map((d) => lead(d, true)).join('')}</section>`).join('');
+  }
+  // A region tab shows the desk's story, then the brief's other items for that region under "Other news". The desk usually
+  // expands one of the brief's items, so that item is left out (James's instruction, Dec 28, 2026: no duplicates on the
+  // region tabs). Two headlines are the same story when they share most of their content words, or share a third of
+  // them plus a number; a headline with the same words but different numbers (two votes on different days) stays.
+  const STOP = new Set('a an the of in on to for by with and or at as its this that from into over under after before than is are was were be been has have had will would could may not no one two three new year years per percent'.split(' '));
+  const headWords = (h) => new Set(String(h || '').toLowerCase().match(/[a-z0-9$%.]+/g)?.filter((w) => !STOP.has(w) && w.length > 2 && !/^\d/.test(w)) || []);
+  const headNums = (h) => new Set(String(h || '').match(/\d[\d,.]*/g) || []);
+  function sameStory(a, b) {
+    const A = headWords(a), B = headWords(b);
+    let shared = 0; for (const w of A) if (B.has(w)) shared++;
+    const sim = shared / Math.max(1, Math.min(A.size, B.size));
+    if (sim >= 0.5) return true;
+    const NA = headNums(a); for (const n of headNums(b)) if (NA.has(n) && sim >= 0.3) return true;
+    return false;
+  }
+  function renderRegion(region) {
+    const shown = docs.filter((d) => d.task === region || (d.task === 'review' && briefItems(d, region).length));
+    return byDay(shown).map(([day, items]) => {
+      const stories = items.filter((d) => d.task === region);
+      const briefs = items.filter((d) => d.task === 'review').flatMap((d) => briefItems(d, region))
+        .filter((it) => !stories.some((s) => sameStory(clean(s.headline) || clean(s.story), it.headline)));
+      let html = dayOpen(day);
+      if (stories.length) html += `<div class="columns one">${stories.map(entry).join('')}</div>`;
+      if (briefs.length) html += `<div class="subrule">Other news</div><div class="columns">${briefs.map((it) => briefItem(it, region)).join('')}</div>`;
+      return html + '</section>';
+    }).join('');
+  }
+  function renderCharts() {
+    const shown = docs.filter((d) => d.chart_asset || d.task === 'chart');
+    return byDay(shown).map(([day, items]) => `${dayOpen(day)}<div class="columns one">${items.map(chartCard).join('')}</div></section>`).join('');
+  }
+
+  // Blog (James's instruction, Dec 28, 2026: experimental; posts are 750 words or less and go live only when he approves
+  // them). A post is an entry with task "blog": headline, byline, date, body (markdown), status "draft" or "approved".
+  // In the app preview (the artifact) every post shows, drafts tagged; on the public site only approved posts show, and
+  // the tab appears only when there is one. The site build also drops drafts, so a draft never reaches the site.
+  // The About page is one standing document, deliveries/about, with the same fields, editor and gate as a post
+  // (James's instruction, Dec 28, 2026: an About tab at the end of the section bar).
+  const aboutDoc = () => docs.find((d) => d.task === 'about' && (ARTIFACT || d.status === 'approved'));
+  const blogPosts = () => docs.filter((d) => d.task === 'blog' && (ARTIFACT || d.status === 'approved'))
+    .sort((a, b) => String(b.date).localeCompare(String(a.date)));
+  const wordCount = (t) => String(t || '').split(/\s+/).filter(Boolean).length;
+  let editing = null;      // id of the post open in the editor, in the app preview only
+  let dbh = null;          // the database handle, set in start() when the page runs as an artifact
+  function blogPost(d) {
+    const words = wordCount(d.body);
+    const isAbout = d.task === 'about';
+    const label = isAbout ? 'About' : 'Blog';
+    const tag = d.status === 'approved' ? label : `${label} · Draft, not published · ${words} words${!isAbout && words > 750 ? ', over the 750 limit' : ''}`;
+    let body = isAbout ? '' : `<div class="kicker">${esc(tag)}</div>`;  // About carries no kicker: the title is enough
+    if (ARTIFACT && editing === d.id) {
+      body += `<div class="post-edit" data-post="${esc(d.id)}">
+        <input type="text" data-field="headline" value="${esc(clean(d.headline))}" aria-label="Headline">
+        <textarea data-field="body" aria-label="Post body">${esc(d.body || '')}</textarea>
+        <div class="bar"><span data-count>${isAbout ? '' : words + ' words'}</span><span>${isAbout ? '' : 'Limit 750. '}Blank line between paragraphs; **bold** for a section head.</span></div>
+        <div class="post-actions"><button class="more" type="button" data-blog-save>Save</button><button class="more" type="button" data-blog-cancel>Cancel</button></div>
+      </div>`;
+      return `<article class="lead" style="--tag: var(--review)" id="${esc(d.id)}">${body}</article>`;
+    }
+    body += `<h3 class="headline">${esc(clean(d.headline))}</h3>`;
+    if (!isAbout) body += `<p class="foot">${esc(d.byline || 'James Broughel')} · ${esc(fmtDate(d.date))}</p>`;
+    body += `<div class="brief">${md(d.body || '')}</div>`;
+    if (!isAbout && d.status === 'approved') body += shareRow(d);
+    if (ARTIFACT) {
+      const flip = d.status === 'approved' ? '<button class="more" type="button" data-blog-status="draft">Back to draft</button>' : '<button class="more" type="button" data-blog-status="approved">Approve for the site</button>';
+      body += `<div class="post-actions" data-post="${esc(d.id)}"><button class="more" type="button" data-blog-edit>Edit</button>${flip}</div>`;
+    }
+    return `<article class="lead" style="--tag: var(--review)" id="${esc(d.id)}">${body}</article>`;
+  }
+  // A notice above every post, in the app and on the site (James's instruction, Dec 28, 2026).
+  const BLOG_NOTICE = '<div class="blog-notice">Posts on this blog are written with AI assistance.</div>';
+  // Each post has an address on the public site: the page's hash names it, and the page opens the Blog tab at that post
+  // (James's instruction, Dec 28, 2026: share buttons). Hash names use hyphens only, so the id's underscores become hyphens.
+  const SITE = 'https://equitybeat.jamesbroughel.com/';
+  const postHash = (d) => 'post-' + String(d.id).replace(/_/g, '-');
+  const postUrl = (d) => SITE + '#' + postHash(d);
+  function shareRow(d) {
+    const url = postUrl(d), title = clean(d.headline);
+    const u = encodeURIComponent(url), t = encodeURIComponent(title);
+    const links = [
+      ['X', `https://twitter.com/intent/tweet?text=${t}&url=${u}`],
+      ['LinkedIn', `https://www.linkedin.com/sharing/share-offsite/?url=${u}`],
+      ['Facebook', `https://www.facebook.com/sharer/sharer.php?u=${u}`],
+      ['Bluesky', `https://bsky.app/intent/compose?text=${encodeURIComponent(title + ' ' + url)}`],
+      ['Email', `mailto:?subject=${t}&body=${encodeURIComponent(title + '\n' + url)}`],
+    ].map(([n, h]) => `<a href="${esc(h)}" target="_blank" rel="noopener">${n}</a>`).join('');
+    return `<div class="share"><span>Share:</span>${links}<button type="button" data-share-copy="${esc(url)}">Copy link</button></div>`;
+  }
+  function openHashPost() {
+    if (location.hash === '#about' && aboutDoc()) {
+      filter = 'about';
+      document.querySelectorAll('.nav button[data-task]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.task === 'about')));
+      return true;
+    }
+    const m = /^#post-([A-Za-z0-9-]+)$/.exec(location.hash || '');
+    if (!m) return false;
+    const post = docs.find((d) => d.task === 'blog' && postHash(d) === 'post-' + m[1]);
+    if (!post) return false;
+    filter = 'blog';
+    document.querySelectorAll('.nav button[data-task]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.task === 'blog')));
+    return true;
+  }
+  function renderBlog() {
+    const posts = blogPosts();
+    if (!posts.length) return '';
+    return BLOG_NOTICE + posts.map((d) => `<section class="day">${blogPost(d)}</section>`).join('');
+  }
+  async function savePost(id, fields) {
+    if (!dbh) return;
+    try { await dbh.doc('deliveries/' + id).update(Object.assign({ updated: new Date().toISOString() }, fields)); }
+    catch (e) { const el = document.querySelector(`[data-post="${CSS.escape(id)}"] [data-count]`); if (el) el.textContent = 'Could not save. Try again.'; }
+  }
+  function renderAbout() {
+    const d = aboutDoc();
+    return d ? `<section class="day">${blogPost(d)}</section>` : '';
+  }
+  function showBlogTab() {
+    const b = document.getElementById('blogtab'); if (b) b.hidden = blogPosts().length === 0;
+    const a = document.getElementById('abouttab'); if (a) a.hidden = !aboutDoc();
+  }
+  let hashHandled = false;
+  function render() {
+    if (editing && (filter === 'blog' || filter === 'about') && document.querySelector('.post-edit')) return;  // keep the open editor
+    if (!hashHandled && docs.length) { hashHandled = true; if (openHashPost()) setTimeout(() => { const m = /^#post-([A-Za-z0-9-]+)$/.exec(location.hash); const el = m && docs.find((d) => d.task === 'blog' && postHash(d) === 'post-' + m[1]); const node = el && document.getElementById(el.id); if (node) node.scrollIntoView(); }, 0); }
+    showBlogTab();
+    const latest = docs.filter((d) => d.ts && d.task !== 'blog' && d.task !== 'about').map((d) => d.ts).sort().pop();  // editions only
+    if (latest) $('updated').textContent = `Last updated ${new Date(latest).toLocaleString('en-US', { timeZone: 'America/New_York', month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit' })} ET`;
+    const feed = $('feed');
+    const html = filter === 'all' ? renderFront()
+      : filter === 'review' ? renderBrief()
+      : filter === 'chart' ? renderCharts()
+      : filter === 'tally' ? tallyBox(tally)
+      : filter === 'blog' ? renderBlog()
+      : filter === 'about' ? renderAbout()
+      : renderRegion(filter);
+    feed.innerHTML = html || `<div class="empty">${docs.length ? 'Nothing in this section yet.' : 'No edition yet. Each morning’s runs file their stories here.'}</div>`;
+  }
+
+  window.addEventListener('hashchange', () => { hashHandled = false; render(); });
+  document.addEventListener('input', (e) => {
+    const ta = e.target.closest('.post-edit [data-field="body"]'); if (!ta) return;
+    const box = ta.closest('.post-edit'); if (box.dataset.post === 'about') return;
+    const n = wordCount(ta.value); const el = box.querySelector('[data-count]');
+    if (el) { el.textContent = `${n} words`; el.classList.toggle('over', n > 750); }
+  });
+  document.addEventListener('click', (e) => {
+    const edit = e.target.closest('[data-blog-edit]');
+    if (edit) { editing = edit.parentElement.dataset.post; render(); return; }
+    const cancel = e.target.closest('[data-blog-cancel]');
+    if (cancel) { editing = null; render(); return; }
+    const save = e.target.closest('[data-blog-save]');
+    if (save) {
+      const box = save.closest('.post-edit'); const id = box.dataset.post;
+      const headline = box.querySelector('[data-field="headline"]').value.trim();
+      const body = box.querySelector('[data-field="body"]').value.replace(/\r\n/g, '\n').trim();
+      editing = null;
+      savePost(id, { headline, body });
+      const d = docs.find((x) => x.id === id); if (d) { d.headline = headline; d.body = body; }
+      render(); return;
+    }
+    const flip = e.target.closest('[data-blog-status]');
+    if (flip) {
+      const id = flip.parentElement.dataset.post; const status = flip.dataset.blogStatus;
+      savePost(id, { status });
+      const d = docs.find((x) => x.id === id); if (d) d.status = status;
+      render(); return;
+    }
+    const share = e.target.closest('[data-share-copy]');
+    if (share) { copyText(share.dataset.shareCopy, share); return; }
+    const copy = e.target.closest('[data-copy]');
+    if (copy) { copyText(copy.parentElement.querySelector('.tweet-text').textContent, copy); return; }
+    const ci = e.target.closest('[data-copy-image]');
+    if (ci) { copyImage(ci.dataset.copyImage, ci); return; }
+    const more = e.target.closest('[data-toggle]');
+    if (more) { const box = more.nextElementSibling; box.hidden = !box.hidden; more.textContent = box.hidden ? (more.dataset.open || 'More') : (more.dataset.close || 'Less'); return; }
+    const btn = e.target.closest('.nav button[data-task]');
+    if (btn) {
+      filter = btn.dataset.task;
+      editing = null;  // leaving the tab closes the post editor
+      document.querySelectorAll('.nav button[data-task]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      render();
+      window.scrollTo({ top: 0 });
+    }
+  });
+
+  // The same page runs in two places. As a Claude artifact it reads the live database and the asset store. On the
+  // public site (equitybeat.jamesbroughel.com, built by scripts/build_site.py) there is no artifact runtime, so it
+  // reads data/all.json and data/assets.json, which the morning runs keep current, and images come from assets/.
+  // The federal stakes tally (James's instruction, Nov 18, 2026) is one standing entry, task "tally", kept current by the
+  // morning review from data/federal-stakes.json; it has its own Federal Stakes tab after Daily Charts (James's instruction, Nov 18, 2026:
+  // not at the top of the front page every day).
+  let tally = null;
+  function takeTally(list) {
+    const t = list.find((d) => d.task === 'tally');
+    if (t) tally = t;
+    return list.filter((d) => d.task !== 'tally');
+  }
+  function tallyBox(d) {
+    if (!d) return '';
+    const rows = Array.isArray(d.rows) ? d.rows : [];
+    const money = (m) => (typeof m === 'number' ? (m >= 1000 ? '$' + (m / 1000).toFixed(2).replace(/(\.\d*?)0+$/, '$1').replace(/\.$/, '') + 'bn' : '$' + m + 'm') : '');
+    const table = rows.length ? `<table><thead><tr><th>Company</th><th>Agency</th><th>Announced</th><th>Instrument</th><th style="text-align:right;white-space:nowrap">Federal money</th><th>Stake</th><th>Status</th></tr></thead><tbody>${rows.map((r) => `<tr><td>${safeUrl(r.source_url) ? `<a href="${esc(safeUrl(r.source_url))}" target="_blank" rel="noopener">${esc(r.company)}</a>` : esc(r.company)}</td><td>${esc(r.agency)}</td><td>${esc(r.date)}</td><td>${esc(r.instrument)}</td><td class="num">${money(r.dollars_m)}</td><td>${esc(r.stake)}</td><td>${esc(r.status)}</td></tr>`).join('')}</tbody></table><p class="foot">${esc(d.provenance || '')}</p>` : '';
+    let body = `<div class="kicker">Federal Stakes Tally<span class="st">Updated ${esc(fmtDate(d.date))}</span></div>`;
+    body += `<h3 class="headline">${esc(clean(d.headline))}</h3>`;
+    if (d.summary) body += `<p class="standfirst">${esc(d.summary)}</p>`;
+    if (d.chart_asset) body += figure(d.chart_asset, d.chart_title || d.headline);
+    if (table) body += `<button class="more" type="button" data-toggle data-open="See the ${rows.length} companies" data-close="Hide the list">See the ${rows.length} companies</button><div class="extra" hidden>${table}</div>`;
+    body += sourcesLine(d);
+    return `<section class="tally" style="--tag: var(--chart)" id="tally-federal">${body}</section>`;
+  }
+
+  const ARTIFACT = !!(window.claude && window.claude.use);
+  let ASSETS = {};
+  function assetUrl(id) {
+    if (ARTIFACT) return '/_blob/' + id;
+    return ASSETS[id] ? 'assets/' + ASSETS[id] : '';
+  }
+  async function startStatic() {
+    try {
+      // The site's host caches files for ten minutes, so a reload after a morning run or a published post could show the
+      // previous data (Dec. 29, 2026: a page approved at 11:29 stayed hidden behind the 11:24 copy). A per-minute query
+      // string gives each fetch a fresh address, and no-cache makes the browser revalidate rather than reuse its copy.
+      const fresh = (url) => fetch(url + '?v=' + Math.floor(Date.now() / 60000), { cache: 'no-cache' }).then((r) => r.json());
+      const [all, assets] = await Promise.all([fresh('data/all.json'), fresh('data/assets.json')]);
+      ASSETS = assets || {};
+      docs = takeTally((all || []).map((e) => Object.assign({ id: e.id }, e.data)));
+      render();
+    } catch (e) {
+      $('feed').innerHTML = '<div class="empty">Could not load the edition right now. Reload to try again.</div>';
+    }
+  }
+  async function start() {
+    if (!ARTIFACT) return startStatic();
+    const db = await window.claude.use('db');
+    dbh = db;
+    if (!db) { $('feed').innerHTML = '<div class="empty">Sign in to read the edition.</div>'; return; }
+    // Newest first, with a limit. An unbounded subscription stopped returning the newest days once the collection
+    // passed about 300 documents (Dec. 14, 2026: the page stuck at Dec. 9), because ids sort by date and the oldest won.
+    // RECENT_DOCS covers about 40 days of five entries; the tally is a standing doc read on its own.
+    const RECENT_DOCS = 200;
+    const fail = () => { $('feed').innerHTML = '<div class="empty">Could not load the edition right now. Reload to try again.</div>'; };
+    db.collection('deliveries').orderBy('date', 'desc').limit(RECENT_DOCS).onSnapshot((snap) => {
+      docs = withAbout(takeTally(snap.docs.filter((s) => s.exists).map((s) => Object.assign({ id: s.id }, s.data()))));
+      render();
+    }, fail);
+    let aboutStanding = null;
+    const withAbout = (list) => (aboutStanding ? list.filter((d) => d.id !== 'about').concat([aboutStanding]) : list);
+    db.doc('deliveries/about').onSnapshot((s) => {
+      aboutStanding = s.exists ? Object.assign({ id: s.id }, s.data()) : null;
+      docs = withAbout(docs);
+      render();
+    }, () => {});
+    db.doc('deliveries/tally_federal').onSnapshot((s) => {
+      tally = s.exists ? Object.assign({ id: s.id }, s.data()) : tally;
+      render();
+    }, () => {});
+  }
+  start();
+})();
+</script>
